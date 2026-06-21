@@ -33,6 +33,7 @@ function buildOption() {
   const centers = filterStore.examCenters
   const centerMap = new Map(centers.map((c) => [c.id, c.name]))
   const playbackCutoff = playbackStore.currentMinute
+  const cutoff = Math.floor(playbackCutoff)
 
   const risks = riskStore.calculateRisks(routes, samples, playbackCutoff)
 
@@ -85,7 +86,7 @@ function buildOption() {
     const points: number[][] = []
     routeSamples.forEach((s) => {
       const t = timeToMinutes(s.timestamp)
-      if (t >= startMin - 30 && t <= endMin + 30 && t <= playbackCutoff) {
+      if (t >= startMin - 30 && t <= endMin + 30 && t <= cutoff) {
         points.push([t, yIdx, s.speed])
       }
     })
@@ -105,20 +106,20 @@ function buildOption() {
         showSymbol: true,
         hoverAnimation: false,
       })
+    }
 
-      if (risk && risk.level === 'critical' && points.length > 0) {
-        const lastPoint = points[points.length - 1]
-        const predictEnd = Math.min(risk.estimatedArrive, 9 * 60 + 30)
-        predictionLineData.push({
-          value: [lastPoint[0], yIdx, predictEnd, route.id],
-          lineStyle: {
-            color: '#ef4444',
-            width: 2,
-            type: 'dashed',
-          },
-          risk,
-        })
-      }
+    if (risk && risk.level === 'critical') {
+      const startX = points.length > 0 ? points[points.length - 1][0] : cutoff
+      const predictEnd = Math.min(risk.estimatedArrive, 9 * 60 + 30)
+      predictionLineData.push({
+        value: [startX, yIdx, predictEnd, route.id],
+        lineStyle: {
+          color: '#ef4444',
+          width: 2,
+          type: 'dashed',
+        },
+        risk,
+      })
     }
   })
 

@@ -71,7 +71,7 @@ export async function fetchAllData(showError = true): Promise<DataBundle> {
   }
 }
 
-export function startPolling(intervalMs: number = 10000) {
+export function startPolling(intervalMs: number = 8000) {
   stopPolling()
   fetchAllData(true).catch(() => {})
   pollTimer = setInterval(() => {

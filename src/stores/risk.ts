@@ -10,11 +10,7 @@ import type {
   DelayEvent,
 } from '@/types'
 import { DISPOSAL_ACTIONS, OPERATORS } from '@/types'
-
-function timeToMinutes(t: string): number {
-  const [h, m] = t.split(':').map(Number)
-  return h * 60 + m
-}
+import { timeToMinutes } from '@/lib/utils'
 
 function minutesToTimeStr(m: number): string {
   const h = Math.floor(m / 60)
@@ -43,8 +39,12 @@ export const useRiskStore = defineStore('risk', () => {
     samples: GpsSample[],
     currentMinute: number
   ): RouteRisk {
+    const cutoff = Math.floor(currentMinute)
     const routeSamples = samples
-      .filter((s) => s.routeId === route.id)
+      .filter(
+        (s) =>
+          s.routeId === route.id && timeToMinutes(s.timestamp) <= cutoff
+      )
       .sort(
         (a, b) => timeToMinutes(b.timestamp) - timeToMinutes(a.timestamp)
       )
@@ -65,7 +65,7 @@ export const useRiskStore = defineStore('risk', () => {
     const remainingKm = getRemainingKm(route.id)
     const hoursNeeded = remainingKm / Math.max(avgSpeed, 5)
     const minutesNeeded = hoursNeeded * 60
-    const estimatedArrive = currentMinute + minutesNeeded
+    const estimatedArrive = cutoff + minutesNeeded
     const minutesBeyondPlan = estimatedArrive - plannedEnd
 
     let level: RiskLevel = 'normal'

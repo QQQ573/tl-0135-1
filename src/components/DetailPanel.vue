@@ -2,6 +2,7 @@
 import type { DelayEvent } from '@/types'
 import { ref, watch } from 'vue'
 import { useFilterStore } from '@/stores/filter'
+import { useRiskStore } from '@/stores/risk'
 import { useIpadReadOnly } from '@/composables/useIpadReadOnly'
 
 const props = defineProps<{
@@ -14,6 +15,7 @@ const emit = defineEmits<{
 }>()
 
 const store = useFilterStore()
+const riskStore = useRiskStore()
 const { isReadOnly } = useIpadReadOnly()
 const visible = ref(false)
 const editedType = ref<'堵车' | '司机误点' | '其他'>('堵车')
@@ -43,11 +45,12 @@ function toggleReport() {
 
 function saveEdits() {
   if (props.event && !isReadOnly.value) {
-    const ev = store.delayEvents.find(e => e.routeId === props.event!.routeId)
-    if (ev) {
-      ev.type = editedType.value
-      ev.remark = editedRemark.value.slice(0, 50)
-    }
+    riskStore.updateDelayEvent(
+      store.delayEvents.map((e) => ({ ...e, recentSamples: e.recentSamples })),
+      props.event.routeId,
+      editedType.value,
+      editedRemark.value.slice(0, 50)
+    )
     emit('saved')
   }
 }
